@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANSI Vault — Classic DOS &amp; Modern UTF-8 ANSI Animation Archive</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-glyph" aria-hidden="true">▓▒░</span>
+        <div>
+          <h1>ANSI VAULT</h1>
+          <p class="brand-sub">Community Archive for DOS CP437 &amp; UTF-8 ANSI Animations</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="backend-badge" class="status-pill" title="Runtime storage mode">Checking mode...</span>
+        <label class="btn btn-secondary" for="quick-preview-input">
+          Open Local File
+          <input id="quick-preview-input" type="file" accept=".ans,.ice,.asc,.ansi,.utf8ans,.txt" hidden />
+        </label>
+        <button id="open-upload-btn" class="btn btn-primary" type="button">+ Upload Animation</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Theater Stage -->
+    <section class="theater-card" aria-label="ANSI Animation Player">
+      <div class="theater-header">
+        <div class="now-playing-info">
+          <div class="title-row">
+            <h2 id="player-title">Loading archive...</h2>
+            <span id="player-format-badge" class="badge badge-cp437">DOS CP437</span>
+            <span id="player-sauce-badge" class="badge badge-muted" hidden>SAUCE</span>
+          </div>
+          <p id="player-meta" class="meta-line">Select an animation below or drop a .ans / .ansi file onto the screen.</p>
+        </div>
+
+        <div class="external-links">
+          <a id="link-github" class="ext-link" href="#" target="_blank" rel="noopener" hidden>GitHub Raw</a>
+          <a id="link-archive" class="ext-link ext-archive" href="#" target="_blank" rel="noopener" hidden>Archive.org</a>
+          <a id="link-download" class="ext-link" href="#" download hidden>Download</a>
+        </div>
+      </div>
+
+      <div class="drop-hint-bar">
+        Drop <code>.ans</code> / <code>.ice</code> / <code>.ansi</code> file onto the viewport to play instantly
+      </div>
+
+      <div id="crt-stage" class="crt-stage" tabindex="0">
+        <canvas id="ansi-canvas" width="800" height="500"></canvas>
+        <div id="drop-overlay" class="drop-overlay">
+          <div class="drop-box">Drop .ans / .ice / .ansi file to play instantly</div>
+        </div>
+      </div>
+
+      <!-- Transport & Controls -->
+      <div class="controls-bar">
+        <div class="transport-group">
+          <button id="btn-play" class="btn btn-primary btn-sm" type="button">Pause</button>
+          <button id="btn-restart" class="btn btn-secondary btn-sm" type="button">Restart</button>
+          <button id="btn-loop" class="btn btn-toggle btn-sm" type="button" aria-pressed="false">Loop: Off</button>
+        </div>
+
+        <div class="scrubber-group">
+          <input id="timeline-slider" type="range" min="0" max="1000" value="0" aria-label="Animation progress" />
+          <span id="progress-label" class="progress-label">0 / 0</span>
+        </div>
+
+        <div class="options-group">
+          <label id="mode-control" class="select-label">
+            Mode
+            <select id="mode-select">
+              <option value="stream">Stream</option>
+              <option value="frames">Frames</option>
+            </select>
+          </label>
+
+          <label id="baud-control" class="select-label">
+            Baud
+            <select id="baud-select">
+              <option value="300">300 bps</option>
+              <option value="1200">1200 bps</option>
+              <option value="2400">2400 bps</option>
+              <option value="9600">9600 bps</option>
+              <option value="14400" selected>14.4k bps</option>
+              <option value="19200">19.2k bps</option>
+              <option value="38400">38.4k bps</option>
+              <option value="57600">57.6k bps</option>
+              <option value="115200">115.2k bps</option>
+              <option value="0">Instant</option>
+            </select>
+          </label>
+
+          <label id="fps-control" class="select-label" hidden>
+            FPS
+            <select id="fps-select">
+              <option value="4">4 fps</option>
+              <option value="8">8 fps</option>
+              <option value="12" selected>12 fps</option>
+              <option value="16">16 fps</option>
+              <option value="24">24 fps</option>
+              <option value="30">30 fps</option>
+              <option value="60">60 fps</option>
+            </select>
+          </label>
+
+          <button id="btn-ice" class="btn btn-toggle btn-sm" type="button" aria-pressed="false" title="Toggle iCE Color (16 background colors)">iCE</button>
+          <button id="btn-scanlines" class="btn btn-toggle btn-sm active" type="button" aria-pressed="true">CRT</button>
+          <button id="btn-cols" class="btn btn-secondary btn-sm" type="button" title="Toggle 80 / 132 columns">80c</button>
+          <button id="btn-copy-text" class="btn btn-secondary btn-sm" type="button">Copy Text</button>
+          <button id="btn-export-png" class="btn btn-secondary btn-sm" type="button">PNG</button>
+        </div>
+      </div>
+
+      <!-- Technical / SAUCE Details -->
+      <details class="tech-details">
+        <summary>SAUCE &amp; Archival Metadata</summary>
+        <div id="tech-meta-grid" class="tech-meta-grid"></div>
+      </details>
+    </section>
+
+    <!-- Gallery Section -->
+    <section class="gallery-section" aria-label="Archived Animations">
+      <div class="gallery-toolbar">
+        <div class="search-wrap">
+          <input id="search-input" type="search" placeholder="Search title, author, group, or tags..." />
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filter animations">
+          <button class="pill active" data-filter="all" type="button">All</button>
+          <button class="pill" data-filter="cp437" type="button">DOS CP437</button>
+          <button class="pill" data-filter="utf-8" type="button">UTF-8 ANSI</button>
+          <button class="pill" data-filter="stream" type="button">Stream (Baud)</button>
+          <button class="pill" data-filter="frames" type="button">Frame-Based</button>
+        </div>
+      </div>
+
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
+  </main>
+
+  <!-- Upload Modal -->
+  <dialog id="upload-modal" class="modal">
+    <form id="upload-form" class="modal-card" method="dialog">
+      <div class="modal-header">
+        <h3>Submit ANSI Animation</h3>
+        <button id="close-upload-btn" class="icon-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <p class="modal-desc">
+        Animations are stored in GitHub and automatically mirrored to Archive.org for permanent preservation.
+        SAUCE metadata is detected automatically from <code>.ans</code> / <code>.ice</code> files.
+      </p>
+
+      <div class="form-grid">
+        <label class="full-span file-drop-label">
+          <span>Animation File (.ans, .ice, .asc, .ansi, .utf8ans, .txt)</span>
+          <input id="upload-file" name="file" type="file" accept=".ans,.ice,.asc,.ansi,.utf8ans,.txt" required />
+        </label>
+
+        <label>
+          <span>Title</span>
+          <input id="upload-title" name="title" type="text" placeholder="e.g. Cyber BBS Intro" />
+        </label>
+
+        <label>
+          <span>Author / Handle</span>
+          <input id="upload-author" name="author" type="text" placeholder="e.g. RadMan" />
+        </label>
+
+        <label>
+          <span>Group / Crew</span>
+          <input id="upload-group" name="group" type="text" placeholder="e.g. ACiD / iCE" />
+        </label>
+
+        <label>
+          <span>Tags (comma separated)</span>
+          <input id="upload-tags" name="tags" type="text" placeholder="bbs, intro, truecolor" />
+        </label>
+
+        <label>
+          <span>Encoding</span>
+          <select id="upload-encoding" name="encoding">
+            <option value="">Auto-detect</option>
+            <option value="cp437">Classic DOS (CP437)</option>
+            <option value="utf-8">Modern UTF-8 ANSI</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Playback Mode</span>
+          <select id="upload-mode" name="playback_mode">
+            <option value="">Auto-detect</option>
+            <option value="stream">Stream (Baud Rate)</option>
+            <option value="frames">Frame-Based (FPS)</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Default Baud Rate</span>
+          <input id="upload-baud" name="baud_rate" type="number" min="300" max="230400" placeholder="14400" />
+        </label>
+
+        <label>
+          <span>Default FPS (if Frames)</span>
+          <input id="upload-fps" name="fps" type="number" min="1" max="60" placeholder="12" />
+        </label>
+
+        <label class="full-span">
+          <span>Description</span>
+          <textarea id="upload-description" name="description" rows="2" placeholder="Notes on font, inspiration, or creation tools..."></textarea>
+        </label>
+
+        <label class="checkbox-row">
+          <input id="upload-ice" name="ice_color" type="checkbox" />
+          <span>Enable iCE Color (non-blink 16 background colors)</span>
+        </label>
+
+        <div id="server-integrations-box" class="full-span integrations-box" hidden>
+          <label id="github-pr-option" class="checkbox-row" hidden>
+            <input id="upload-github-pr" name="submit_github_pr" type="checkbox" />
+            <span>Open a GitHub Pull Request automatically</span>
+          </label>
+          <label id="ia-archive-option" class="checkbox-row" hidden>
+            <input id="upload-ia-archive" name="archive_to_ia" type="checkbox" />
+            <span>Mirror immediately to Archive.org</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="upload-status" class="upload-status" hidden></div>
+
+      <div class="modal-footer">
+        <button id="btn-preview-upload" class="btn btn-secondary" type="button">Preview in Player</button>
+        <button id="btn-export-meta" class="btn btn-secondary" type="button" title="Download .meta.json for manual GitHub PR">Export .meta.json</button>
+        <button id="btn-submit-upload" class="btn btn-primary" type="submit">Upload to Archive</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

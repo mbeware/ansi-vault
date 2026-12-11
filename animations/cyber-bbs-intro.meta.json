@@ -1,0 +1,19 @@
+{
+  "id": "cyber-bbs-intro",
+  "title": "Cyber BBS Intro",
+  "author": "Archivist",
+  "group": "ANSI Vault",
+  "description": "Classic 1990s BBS welcome screen with IBM CP437 shading, iCE color footer, and modem progress bar.",
+  "tags": [
+    "bbs",
+    "cp437",
+    "intro",
+    "sauce",
+    "icecolor"
+  ],
+  "encoding": "cp437",
+  "playback_mode": "stream",
+  "baud_rate": 9600,
+  "ice_color": true,
+  "created_at": "2026-12-11"
+}

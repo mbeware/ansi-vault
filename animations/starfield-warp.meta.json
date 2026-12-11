@@ -1,0 +1,18 @@
+{
+  "id": "starfield-warp",
+  "title": "Starfield Warp",
+  "author": "SysopZero",
+  "group": "DOS Crew",
+  "description": "10-frame CP437 starfield and cruiser flyby animation with SAUCE metadata.",
+  "tags": [
+    "starfield",
+    "cp437",
+    "frames",
+    "scifi"
+  ],
+  "encoding": "cp437",
+  "playback_mode": "frames",
+  "fps": 6,
+  "ice_color": false,
+  "created_at": "2026-12-11"
+}

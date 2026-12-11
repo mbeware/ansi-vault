@@ -1,0 +1,18 @@
+{
+  "id": "neon-pulse-utf8",
+  "title": "Neon Pulse Plasma",
+  "author": "PixelWave",
+  "group": "ModernANSI",
+  "description": "24-bit TrueColor UTF-8 plasma wave animation rendered with Unicode block shading.",
+  "tags": [
+    "utf-8",
+    "truecolor",
+    "plasma",
+    "frames"
+  ],
+  "encoding": "utf-8",
+  "playback_mode": "frames",
+  "fps": 12,
+  "ice_color": true,
+  "created_at": "2026-12-11"
+}

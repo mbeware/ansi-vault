@@ -1,0 +1,46 @@
+name: Archive to Archive.org
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "animations/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  archive-ia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Upload pending animations to Archive.org
+        env:
+          IAS3_ACCESS_KEY: ${{ secrets.IAS3_ACCESS_KEY }}
+          IAS3_SECRET_KEY: ${{ secrets.IAS3_SECRET_KEY }}
+          IA_COLLECTION: ${{ vars.IA_COLLECTION || 'opensource_media' }}
+          IA_ITEM_PREFIX: ${{ vars.IA_ITEM_PREFIX || 'ansi-vault' }}
+          GITHUB_REPO: ${{ github.repository }}
+          GITHUB_BRANCH: main
+        run: |
+          if [ -z "$IAS3_ACCESS_KEY" ] || [ -z "$IAS3_SECRET_KEY" ]; then
+            echo "IAS3_ACCESS_KEY / IAS3_SECRET_KEY secrets not configured; skipping Archive.org sync."
+            exit 0
+          fi
+          python -m backend.cli archive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add animations/*.meta.json catalog.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: record Archive.org URLs [skip ci]"
+            git push
+          fi
